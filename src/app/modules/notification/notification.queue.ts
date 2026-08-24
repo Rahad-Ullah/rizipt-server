@@ -8,6 +8,16 @@ export const NOTIFICATION_QUEUE = 'notification-queue';
 // Create a new queue
 const notificationQueue = new Queue(NOTIFICATION_QUEUE, {
   connection: redis,
+  defaultJobOptions: {
+    removeOnComplete: {
+      count: 100,
+      age: 24 * 3600, // Keep logs for 24 hours
+    },
+    removeOnFail: {
+      count: 500,
+      age: 7 * 24 * 3600, // Keep logs for 7 days
+    },
+  },
 });
 
 /**
@@ -28,12 +38,12 @@ const broadcastToAllUsers = async (
         delay: 5000, // Retry after 5 seconds, 10 seconds, 20 seconds, etc.
       },
       removeOnComplete: {
-        count: 1000,
-        age: 24 * 3600, // Keep logs for 24 hours
+        count: 100,
+        age: 24 * 3600,
       },
       removeOnFail: {
-        count: 5000,
-        age: 3 * 24 * 3600, // Keep logs for 3 days
+        count: 500,
+        age: 7 * 24 * 3600,
       },
     },
   );

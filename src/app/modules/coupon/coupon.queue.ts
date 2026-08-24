@@ -6,19 +6,35 @@ export const COUPON_QUEUE = 'coupon-queue';
 
 export const couponQueue = new Queue(COUPON_QUEUE, {
   connection: redis,
+  defaultJobOptions: {
+    removeOnComplete: {
+      count: 100,
+      age: 24 * 3600, // Keep logs for 24 hours
+    },
+    removeOnFail: {
+      count: 500,
+      age: 7 * 24 * 3600, // Keep logs for 7 days
+    },
+  },
 });
 
 export const scheduleCouponExpirationJob = async () => {
   await couponQueue.add(CouponQueueJob.UpdateExpiredCoupons, {}, {
     repeat: {
-      cron: '0 0 * * *', // Runs daily at midnight
+      pattern: '0 0 * * *', // Runs daily at midnight
     },
     attempts: 3,
     backoff: {
       type: 'exponential',
       delay: 5000,
     },
-    removeOnComplete: true,
-    removeOnFail: false,
+    removeOnComplete: {
+      count: 10,
+      age: 24 * 3600,
+    },
+    removeOnFail: {
+      count: 50,
+      age: 7 * 24 * 3600,
+    },
   } as any);
 };
