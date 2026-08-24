@@ -26,6 +26,7 @@ import rateLimit from 'express-rate-limit';
 import { RedisStore } from 'rate-limit-redis';
 import { Request } from 'express';
 import { redis } from '../../config/redis';
+import { ipKeyGenerator } from 'express-rate-limit';
 
 export interface RateLimitOptions {
   /** Unique namespace identifier for the route/feature (e.g., 'auth_login', 'receipt_ai') */
@@ -61,7 +62,11 @@ export const rateLimiter = ({
     },
     keyGenerator: (req: Request): string => {
       // Prioritize authenticated user ID, fallback to client IP
-      return (req as any).user?.id?.toString() || req.ip || 'anonymous';
+      return (
+        (req as any).user?.id?.toString() ||
+        ipKeyGenerator(req.ip as string) ||
+        'anonymous'
+      );
     },
     store: new RedisStore({
       // @ts-ignore
