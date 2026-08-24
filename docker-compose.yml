@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  # --- Development Service ---
+  server-dev:
+    profiles: ['dev']
+    build:
+      context: .
+      target: dev
+    ports:
+      - '5010:5010'
+    volumes:
+      - .:/app
+      - /app/node_modules
+    env_file:
+      - .env
+
+  # --- Production Service ---
+  server-prod:
+    profiles: ['prod']
+    build:
+      context: .
+      target: prod
+    ports:
+      - '5001:5000'
+    env_file:
+      - .env
+
+  # --- Shared Databases (Starts with either environment) ---
+#   mongodb:
+#     image: mongo:latest
+#     ports:
+#       - '27018:27017'
+#     volumes:
+#       - mongodb_data:/data/db
+#     command: ['mongod', '--replSet', 'rs0', '--bind_ip_all']
+
+#   redis:
+#     image: redis:latest
+#     ports:
+#       - '6380:6379'
+#     volumes:
+#       - redis_data:/data
+#     command: ['redis-server', '--appendonly', 'yes']
+
+# volumes:
+#   mongodb_data:
+#   redis_data:
