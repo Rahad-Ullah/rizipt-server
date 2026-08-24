@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   # --- Development Service ---
   server-dev:
@@ -9,9 +7,39 @@ services:
       target: dev
     ports:
       - '5010:5010'
-    volumes:
-      - .:/app
-      - /app/node_modules
+    env_file:
+      - .env
+    environment:
+      - CHOKIDAR_USEPOLLING=true
+      - WATCHPACK_POLLING=true
+    develop:
+      watch:
+        - action: rebuild
+          path: ./package.json
+
+        - action: rebuild
+          path: ./package-lock.json
+
+        - action: sync
+          path: ./src
+          target: /app/src
+
+        - action: sync+restart
+          path: ./tsconfig.json
+          target: /app/tsconfig.json
+
+        - action: sync+restart
+          path: ./.env
+          target: /app/.env
+
+  # --- Staging Service ---
+  server-staging:
+    profiles: ['staging']
+    build:
+      context: .
+      target: prod
+    ports:
+      - '5001:5000'
     env_file:
       - .env
 
@@ -22,7 +50,7 @@ services:
       context: .
       target: prod
     ports:
-      - '5001:5000'
+      - '5000:5000'
     env_file:
       - .env
 
