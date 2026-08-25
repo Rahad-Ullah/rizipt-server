@@ -22,7 +22,7 @@ const myFormat = printf(
     const seconds = date.getSeconds();
 
     return `${date.toDateString()} ${hour}:${minutes}:${seconds} [${label}] ${level}: ${message}`;
-  }
+  },
 );
 
 const logger = createLogger({
@@ -35,7 +35,7 @@ const logger = createLogger({
         process.cwd(),
         'winston',
         'success',
-        '%DATE%-success.log'
+        '%DATE%-success.log',
       ),
       datePattern: 'DD-MM-YYYY-HH',
       maxSize: '20m',
@@ -54,13 +54,22 @@ const errorLogger = createLogger({
         process.cwd(),
         'winston',
         'error',
-        '%DATE%-error.log'
+        '%DATE%-error.log',
       ),
       datePattern: 'DD-MM-YYYY-HH',
       maxSize: '20m',
       maxFiles: '1d',
     }),
   ],
+});
+
+// Prevent logger transport errors from crashing the process
+logger.on('error', () => {
+  // Intentionally ignore logger errors
+});
+
+errorLogger.on('error', () => {
+  // Intentionally ignore logger errors
 });
 
 export { errorLogger, logger };

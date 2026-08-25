@@ -19,7 +19,7 @@
   ],
   "main": "index.js",
   "scripts": {
-    "dev": "ts-node-dev --respawn --transpile-only src/dev-server.ts",
+    "dev": "ts-node-dev --respawn --transpile-only --poll src/dev-server.ts",
     "start": "node dist/server.js",
     "build": "tsc",
     "cm": "ts-node ./src/cm.ts",

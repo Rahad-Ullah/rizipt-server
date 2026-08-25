@@ -27,13 +27,10 @@ export const initAppQueuesAndWorkers =
     await scheduleMediaCleanupJob();
     await scheduleCouponExpirationJob();
 
-    console.log('🚀 All BullMQ Queues and Workers initialized.');
-
     // 3. Helper to gracefully close all workers
     const closeWorkers = async () => {
-      console.log('[BullMQ] Closing all workers...');
       await Promise.all(workers.map(worker => worker.close()));
-      console.log('[BullMQ] All workers closed.');
+      // console.info('[BullMQ] All workers closed.');
     };
 
     return { workers, closeWorkers };

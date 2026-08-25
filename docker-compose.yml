@@ -9,9 +9,10 @@ services:
       - '5010:5010'
     env_file:
       - .env
-    environment:
-      - CHOKIDAR_USEPOLLING=true
-      - WATCHPACK_POLLING=true
+    # volumes:
+    #   - .:/app
+    #   - /app/node_modules
+
     develop:
       watch:
         - action: rebuild
