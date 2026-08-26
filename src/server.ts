@@ -8,6 +8,7 @@ import { socketHelper } from './helpers/socketHelper';
 import { errorLogger, logger } from './shared/logger';
 import { initAppQueuesAndWorkers } from './app/queue';
 import process from 'process';
+import { elasticSearch } from './config/elastic-search';
 
 let server: any;
 let io: Server;
@@ -61,7 +62,13 @@ const handleGracefulShutdown = async (reason: string, exitCode = 0) => {
       logger.info('Socket.IO server closed.');
     }
 
-    // 4. Close MongoDB connection
+    // 4. Close ElasticSearch connection
+    if (elasticSearch) {
+      await elasticSearch.close();
+      logger.info('ElasticSearch connection closed.');
+    }
+
+    // 5. Close MongoDB connection
     if (mongoose.connection.readyState !== 0) {
       await mongoose.connection.close();
       logger.info('MongoDB connection closed.');
@@ -85,7 +92,7 @@ process.on('uncaughtException', error => {
 
   isHandlingFatalError = true;
 
-  logger.error(`Unhandled Exception Detected: ${error.message}`);
+  logger.error(`🚨 Unhandled Exception Detected: ${error.message}`);
 
   void handleGracefulShutdown('uncaughtException', 1);
 });
@@ -96,7 +103,7 @@ process.on('unhandledRejection', error => {
 
   isHandlingFatalError = true;
 
-  logger.error(`Unhandled Rejection Detected: ${String(error)}`);
+  logger.error(`🚨 Unhandled Rejection Detected: ${String(error)}`);
 
   void handleGracefulShutdown('unhandledRejection', 1);
 });
@@ -110,6 +117,11 @@ async function main() {
 
     await seedSuperAdmin();
 
+    // Connect ElasticSearch Engine
+    await elasticSearch.ping();
+    logger.info(colors.green('🔍 ElasticSearch connected successfully'));
+
+    // Start the HTTP server
     const port =
       typeof config.port === 'number' ? config.port : Number(config.port);
 
@@ -117,7 +129,7 @@ async function main() {
       logger.info(colors.blue(`📶 Application listening on port:${port}`));
     });
 
-    //socket
+    // socket
     io = new Server(server, {
       pingTimeout: 60000,
       cors: {
@@ -127,7 +139,7 @@ async function main() {
     socketHelper.socket(io);
     //@ts-ignore
     global.io = io;
-    logger.info(colors.magenta('🛜 Socket connected successfully'));
+    logger.info(colors.magenta('🛜  Socket connected successfully'));
 
     // Initialize bullMQ background jobs
     queueHandlers = await initAppQueuesAndWorkers();

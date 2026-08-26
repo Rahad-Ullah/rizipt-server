@@ -48,4 +48,12 @@ export default {
   gemini: {
     apiKey: process.env.GEMINI_API_KEY,
   },
+  elasticSearch: {
+    node: process.env.ELASTICSEARCH_NODE,
+    auth: {
+      username: process.env.ELASTICSEARCH_USERNAME,
+      password: process.env.ELASTICSEARCH_PASSWORD,
+      apiKey: process.env.ELASTICSEARCH_API_KEY,
+    },
+  },
 };
