@@ -9,6 +9,7 @@ import { errorLogger, logger } from './shared/logger';
 import { initAppQueuesAndWorkers } from './app/queue';
 import process from 'process';
 import { elasticSearch } from './config/elastic-search';
+import { initElasticSearchIndices } from './app/loaders/elastic-search.loader';
 
 let server: any;
 let io: Server;
@@ -146,6 +147,8 @@ async function main() {
     // Initialize bullMQ background jobs
     queueHandlers = await initAppQueuesAndWorkers();
     logger.info('⌛ BullMQ Queues and Workers initialized');
+
+    await initElasticSearchIndices();
   } catch (error) {
     console.error(error);
     errorLogger.error(colors.red('🤢 Failed to start application'));

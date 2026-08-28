@@ -15,6 +15,8 @@ export interface ICoupon {
   status: CouponStatus;
   createdBy: Types.ObjectId;
   isDeleted: boolean;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 export type CouponModel = Model<ICoupon>;
