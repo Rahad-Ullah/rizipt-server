@@ -9,6 +9,8 @@ import { NotificationQueue } from '../notification/notification.queue';
 import { UserRole } from '../user/user.constant';
 import { NotificationType } from '../notification/notification.constant';
 import { CouponStatus } from './coupon.constants';
+import { elasticSearch } from '../../../config/elastic-search';
+import { COUPON_INDEX } from './coupon.elastic.index';
 
 // -------------- create coupon service ------------------
 export const createCouponService = async (
@@ -162,36 +164,104 @@ export const getCouponsByUserIdService = async (
 };
 
 // ----------------- get public coupons service ----------------
-export const getPublicCouponsService = async (
+const getPublicCouponsService = async (
   query: Record<string, unknown>,
 ): Promise<{ data: ICoupon[]; pagination: any }> => {
-  const couponQuery = new QueryBuilder(
-    Coupon.find({
-      isDeleted: false,
-      startsAt: { $lt: new Date() },
-      expiresAt: { $gt: new Date() },
-    }),
-    query,
-  )
-    .search(['title', 'description', 'code'])
-    .filter([])
-    .paginate()
-    .sort()
-    .fields();
+  const page = Math.max(Number(query.page) || 1, 1);
+  const limit = Math.max(Number(query.limit) || 10, 1);
 
-  const [data, pagination] = await Promise.all([
-    couponQuery.modelQuery.populate({
-      path: 'createdBy',
-      populate: {
-        path: 'roleRef',
-        select:
-          'businessName businessType logo tradeLicense address kycStatus isKycVerified',
+  const from = (page - 1) * limit;
+
+  const searchTerm =
+    typeof query.searchTerm === 'string' ? query.searchTerm : undefined;
+
+  const must: any[] = [];
+
+  if (searchTerm) {
+    must.push({
+      multi_match: {
+        query: searchTerm,
+        fields: ['title^3', 'description', 'code^2'],
+        fuzziness: 'AUTO',
       },
-    }),
-    couponQuery.getPaginationInfo(),
-  ]);
+    });
+  }
 
-  return { data, pagination };
+  const response = await elasticSearch.search({
+    index: COUPON_INDEX,
+    from,
+    size: limit,
+    track_total_hits: true,
+
+    query: {
+      bool: {
+        must,
+        filter: [
+          {
+            term: {
+              isDeleted: false,
+            },
+          },
+        ],
+      },
+    },
+
+    sort: [
+      {
+        createdAt: {
+          order: 'desc',
+        },
+      },
+    ],
+  });
+
+  const couponIds = response.hits.hits.map((hit: any) => hit._id);
+
+  const total =
+    typeof response.hits.total === 'number'
+      ? response.hits.total
+      : (response.hits.total?.value ?? 0);
+
+  if (!couponIds.length) {
+    return {
+      data: [],
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPage: Math.ceil(total / limit),
+      },
+    };
+  }
+
+  const coupons = await Coupon.find({
+    _id: {
+      $in: couponIds,
+    },
+  }).populate({
+    path: 'createdBy',
+    populate: {
+      path: 'roleRef',
+      select:
+        'businessName businessType logo tradeLicense address kycStatus isKycVerified',
+    },
+  });
+
+  const couponMap = new Map(
+    coupons.map(coupon => [coupon._id.toString(), coupon]),
+  );
+
+  const orderedCoupons = couponIds.map(id => couponMap.get(id)).filter(Boolean);
+
+  return {
+    data: orderedCoupons as ICoupon[],
+    pagination: {
+      page,
+      limit,
+      total,
+      totalPage: Math.ceil(total / limit),
+    },
+  };
 };
 
 // ----------------- get all coupons service ----------------
