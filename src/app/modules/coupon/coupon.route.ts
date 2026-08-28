@@ -47,17 +47,20 @@ router.get(
 );
 
 // get public coupons
-router.get(
-  '/public',
-  auth(),
-  CouponController.getPublicCoupons,
-);
+router.get('/public', auth(), CouponController.getPublicCoupons);
 
 // get all coupons
 router.get(
   '/all',
   auth(UserRole.Admin, UserRole.SuperAdmin),
   CouponController.getAllCoupons,
+);
+
+// migrate coupons to elastic
+router.post(
+  '/elastic-migration',
+  auth(UserRole.SuperAdmin),
+  CouponController.migrateCouponsToElastic,
 );
 
 export const couponRoutes = router;

@@ -3,6 +3,7 @@ import { CouponServices } from './coupon.service';
 import catchAsync from '../../../shared/catchAsync';
 import { StatusCodes } from 'http-status-codes';
 import sendResponse from '../../../shared/sendResponse';
+import { CouponQueue } from './coupon.queue';
 
 // create coupon
 export const createCoupon = catchAsync(async (req: Request, res: Response) => {
@@ -120,6 +121,20 @@ export const getAllCoupons = catchAsync(
   },
 );
 
+// migrate coupons to elastic
+export const migrateCouponsToElastic = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    await CouponQueue.addCouponElasticMigrationJob();
+
+    sendResponse(res, {
+      statusCode: StatusCodes.OK,
+      success: true,
+      message: 'Coupons migration job added to queue successfully',
+      data: null,
+    });
+  },
+);
+
 export const CouponController = {
   createCoupon,
   updateCoupon,
@@ -128,4 +143,5 @@ export const CouponController = {
   getMyCoupons,
   getPublicCoupons,
   getAllCoupons,
+  migrateCouponsToElastic,
 };
