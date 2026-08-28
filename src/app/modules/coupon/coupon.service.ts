@@ -91,13 +91,15 @@ export const updateCouponService = async (
 };
 
 // ------------ update expired coupons service ----------------
-export const updateExpiredCoupons = async (): Promise<void> => {
-  await Coupon.updateMany(
+export const updateExpiredCoupons = async () => {
+  const result = await Coupon.updateMany(
     { expiresAt: { $lt: new Date() }, status: CouponStatus.Active },
     {
       status: CouponStatus.Expired,
     },
   );
+
+  return result;
 };
 
 // ------------ delete coupon service ----------------

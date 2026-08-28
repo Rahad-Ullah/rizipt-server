@@ -5,4 +5,5 @@ export enum CouponStatus {
 
 export enum CouponQueueJob {
   UpdateExpiredCoupons = 'update-expired-coupons',
+  MigrateCouponsToElastic = 'migrate-coupons-to-elastic',
 }

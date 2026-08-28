@@ -38,3 +38,31 @@ export const scheduleCouponExpirationJob = async () => {
     },
   } as any);
 };
+
+export const addCouponElasticMigrationJob = async () => {
+  await couponQueue.add(
+    CouponQueueJob.MigrateCouponsToElastic,
+    {},
+    {
+      attempts: 3,
+
+      backoff: {
+        type: 'exponential',
+        delay: 5000,
+      },
+      removeOnComplete: {
+        count: 10,
+        age: 24 * 3600,
+      },
+      removeOnFail: {
+        count: 50,
+        age: 7 * 24 * 3600,
+      },
+    },
+  );
+};
+
+export const CouponQueue = {
+  scheduleCouponExpirationJob,
+  addCouponElasticMigrationJob,
+};

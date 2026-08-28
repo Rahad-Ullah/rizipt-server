@@ -3,7 +3,7 @@ import { scheduleMediaCleanupJob } from '../modules/mediaUpload/mediaUpload.queu
 import { initMediaUploadWorker } from '../modules/mediaUpload/mediaUpload.worker';
 import { initNotificationWorker } from '../modules/notification/notification.worker';
 import { scheduleCouponExpirationJob } from '../modules/coupon/coupon.queue';
-import { initCouponExpirationWorker } from '../modules/coupon/coupon.worker';
+import { initCouponWorker } from '../modules/coupon/coupon.worker';
 
 export interface AppQueuesAndWorkers {
   workers: Worker<any, any, any>[];
@@ -15,7 +15,7 @@ export const initAppQueuesAndWorkers =
     // 1. Initialize Workers
     const mediaWorker = initMediaUploadWorker();
     const notificationWorker = initNotificationWorker();
-    const couponWorker = initCouponExpirationWorker();
+    const couponWorker = initCouponWorker();
 
     const workers: Worker<any, any, any>[] = [
       mediaWorker,
