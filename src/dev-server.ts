@@ -6,7 +6,7 @@ import config from './config';
 import { seedSuperAdmin } from './DB/seedAdmin';
 import { socketHelper } from './helpers/socketHelper';
 import { errorLogger, logger } from './shared/logger';
-import { initAppQueuesAndWorkers } from './app/queue';
+import { initAppQueuesAndWorkers } from './app/loaders/bullmq.loader';
 import process from 'process';
 import { elasticSearch } from './config/elastic-search';
 import { initElasticSearchIndices } from './app/loaders/elastic-search.loader';
