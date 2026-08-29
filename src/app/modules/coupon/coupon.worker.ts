@@ -9,6 +9,8 @@ export const initCouponWorker = () => {
   const worker = new Worker(
     COUPON_QUEUE,
     async job => {
+      const couponId = job.data.couponId;
+
       switch (job.name) {
         // coupon expiration
         case CouponQueueJob.UpdateExpiredCoupons:
@@ -29,6 +31,32 @@ export const initCouponWorker = () => {
           await ElasticSyncCoupon.migrateCouponsToElastic();
 
           console.info('✅ Coupon Elasticsearch migration completed');
+
+          break;
+
+        // coupon sync to elastic
+        case CouponQueueJob.SyncCouponToElastic:
+          console.info(`🚀 Starting coupon sync to Elasticsearch: ${couponId}`);
+
+          await ElasticSyncCoupon.syncCouponToElastic(couponId);
+
+          console.info(
+            `✅ Coupon sync to Elasticsearch completed: ${couponId}`,
+          );
+
+          break;
+
+        // coupon delete from elastic
+        case CouponQueueJob.DeleteCouponFromElastic:
+          console.info(
+            `🚀 Starting coupon delete from Elasticsearch: ${couponId}`,
+          );
+
+          await ElasticSyncCoupon.syncCouponToElastic(couponId);
+
+          console.info(
+            `✅ Coupon delete from Elasticsearch completed: ${couponId}`,
+          );
 
           break;
 

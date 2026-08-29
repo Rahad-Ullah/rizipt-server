@@ -11,6 +11,7 @@ import { NotificationType } from '../notification/notification.constant';
 import { CouponStatus } from './coupon.constants';
 import { elasticSearch } from '../../../config/elastic-search';
 import { COUPON_INDEX } from './coupon.elastic.index';
+import { CouponQueue } from './coupon.queue';
 
 // -------------- create coupon service ------------------
 export const createCouponService = async (
@@ -35,6 +36,9 @@ export const createCouponService = async (
   if (payload.image) {
     await MediaUploadServices.markMediaAsUsed(payload.image);
   }
+
+  // sync coupon to elastic job
+  await CouponQueue.syncCouponToElastic(result._id.toString());
 
   // send notification to users
   await NotificationQueue.broadcastToAllUsers(
@@ -89,6 +93,9 @@ export const updateCouponService = async (
     }
   }
 
+  // sync coupon to elastic job
+  await CouponQueue.syncCouponToElastic(couponId);
+
   return updatedCoupon;
 };
 
@@ -117,6 +124,9 @@ export const deleteCouponService = async (
   if (!deletedCoupon) {
     throw new ApiError(StatusCodes.NOT_FOUND, 'Coupon not found');
   }
+
+  // sync coupon to elastic job
+  await CouponQueue.syncCouponToElastic(couponId);
 
   return deletedCoupon;
 };
