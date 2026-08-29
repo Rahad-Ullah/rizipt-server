@@ -202,6 +202,25 @@ const getPublicCouponsService = async (
               isDeleted: false,
             },
           },
+          {
+            term: {
+              status: CouponStatus.Active,
+            },
+          },
+          {
+            range: {
+              startsAt: {
+                lte: new Date().toISOString(),
+              },
+            },
+          },
+          {
+            range: {
+              expiresAt: {
+                gte: new Date().toISOString(),
+              },
+            },
+          },
         ],
       },
     },
