@@ -148,6 +148,7 @@ async function main() {
     queueHandlers = await initAppQueuesAndWorkers();
     logger.info('⌛ BullMQ Queues and Workers initialized');
 
+    // Initialize ElasticSearch indices
     await initElasticSearchIndices();
   } catch (error) {
     console.error(error);
