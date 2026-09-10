@@ -12,6 +12,7 @@ export default {
   port_dev: process.env.PORT_DEV,
   frontend_url: process.env.FRONTEND_URL,
   backend_url: process.env.BACKEND_URL,
+  media_server_url: process.env.MEDIA_SERVER_URL,
   logo_url: process.env.LOGO_URL,
   bcrypt_salt_rounds: process.env.BCRYPT_SALT_ROUNDS,
   crypto_secret: process.env.CRYPTO_SECRET,

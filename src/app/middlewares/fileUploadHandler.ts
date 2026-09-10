@@ -40,7 +40,7 @@ const uploadToS3 = async (
   await s3Client.send(command);
 
   // Return the Cloudflare Custom Domain URL
-  return `https://media.zilahomes.com/${s3Key}`;
+  return `${config.media_server_url}/${s3Key}`;
 };
 
 const fileUploadHandler = (): RequestHandler => {
