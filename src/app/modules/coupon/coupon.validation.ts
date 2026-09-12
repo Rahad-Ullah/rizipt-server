@@ -22,7 +22,7 @@ const createCouponSchema = z.object({
             today.setUTCHours(0, 0, 0, 0);
             return new Date(date) >= today;
           },
-          { message: 'Start date must be in the future' },
+          { message: 'Start date must be in today or future' },
         ),
       expiresAt: z
         .string()
@@ -70,7 +70,7 @@ const updateCouponSchema = z.object({
             today.setUTCHours(0, 0, 0, 0);
             return new Date(date) >= today;
           },
-          { message: 'Start date must be in the future' },
+          { message: 'Start date must be in today or future' },
         )
         .optional(),
       expiresAt: z
