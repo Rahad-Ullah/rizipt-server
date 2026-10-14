@@ -36,16 +36,16 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: 'yarn'
+          cache: 'npm'
 
       - name: Install Dependencies
-        run: yarn install --frozen-lockfile
+        run: npm ci
 
       - name: Run ESLint Check
-        run: yarn lint:check
+        run: npm run lint:check
 
       - name: Run Tests with Coverage
-        run: yarn test:coverage
+        run: npm run test:coverage
 
       - name: Upload Test Coverage Artifacts
         if: always()
