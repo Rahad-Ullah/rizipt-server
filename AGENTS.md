@@ -128,6 +128,7 @@ Testing strategy documentation is maintained in `docs/testing-strategy.md`.
   * Nodemailer: `tests/mocks/nodemailer.mock.ts`
   * AWS S3: `tests/mocks/s3.mock.ts`
   * Stripe: `tests/mocks/stripe.mock.ts`
+  * Google Gemini AI: `tests/mocks/gemini.mock.ts`
 
 ### 4.2 Test Helpers
 * Use `createTestToken(role, userId, email)` from `tests/helpers/auth.helper.ts` to generate valid JWTs for testing protected endpoints.

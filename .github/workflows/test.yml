@@ -27,6 +27,13 @@ jobs:
       JWT_EXPIRE_IN: 1d
       JWT_REFRESH_SECRET: test_jwt_refresh_secret_key_12345
       JWT_REFRESH_EXPIRE_IN: 30d
+      STRIPE_SECRET_KEY: sk_test_mock_secret_key
+      STRIPE_API_VERSION: 2024-06-20
+      GEMINI_API_KEY: test_gemini_api_key_12345
+      AWS_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: test_aws_access_key
+      AWS_SECRET_ACCESS_KEY: test_aws_secret_key
+      S3_BUCKET_NAME: test_bucket
 
     steps:
       - name: Checkout Code
