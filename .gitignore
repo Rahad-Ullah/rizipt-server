@@ -2,7 +2,7 @@ node_modules
 dist
 
 # package manager locks
-yarn.lock
+package-lock.json
 
 # environment variables
 .env
