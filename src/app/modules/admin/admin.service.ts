@@ -17,6 +17,20 @@ const createAdmin = async (payload: IUser & IAdmin): Promise<any> => {
 
   const { permissions, ...userData } = payload;
 
+  if ((userData as any).name) {
+    const parts = (userData as any).name.trim().split(/\s+/);
+    if (!userData.firstName) {
+      userData.firstName = parts[0] || 'Admin';
+    }
+    if (!userData.lastName) {
+      userData.lastName = parts.slice(1).join(' ') || parts[0] || 'User';
+    }
+  }
+
+  if (typeof (userData as any).phone === 'string') {
+    userData.phone = { countryCode: '', number: (userData as any).phone };
+  }
+
   userData.role = UserRole.Admin;
   userData.isEmailVerified = true;
   userData.status = UserStatus.Active;
@@ -81,6 +95,20 @@ const updateAdmin = async (
   payload: Partial<IAdmin> & Partial<IUser>,
 ): Promise<any> => {
   const { permissions, ...userData } = payload;
+
+  if ((userData as any).name) {
+    const parts = (userData as any).name.trim().split(/\s+/);
+    if (!userData.firstName) {
+      userData.firstName = parts[0] || 'Admin';
+    }
+    if (!userData.lastName) {
+      userData.lastName = parts.slice(1).join(' ') || parts[0] || 'User';
+    }
+  }
+
+  if (typeof (userData as any).phone === 'string') {
+    userData.phone = { countryCode: '', number: (userData as any).phone };
+  }
 
   const session = await mongoose.startSession();
   session.startTransaction();
