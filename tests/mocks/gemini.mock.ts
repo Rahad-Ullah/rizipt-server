@@ -2,8 +2,16 @@ import { vi } from 'vitest';
 
 export const geminiGenerateContentSpy = vi.fn().mockResolvedValue({
   text: JSON.stringify({
-    merchantName: 'Mock Merchant',
-    items: [],
+    reference: 'REC-12345',
+    merchant: {
+      businessName: 'Mock Merchant',
+      address: '123 Test St',
+      phone: '+1234567890',
+    },
+    lineItems: [
+      { name: 'Item 1', quantity: 1, price: 50 },
+      { name: 'Item 2', quantity: 2, price: 60 },
+    ],
     subtotal: 100,
     taxPercentage: 10,
     taxAmount: 10,
