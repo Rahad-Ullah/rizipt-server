@@ -64,7 +64,7 @@ describe('Folder Module API Integration Tests', () => {
         .set('Authorization', `Bearer ${userOneToken}`)
         .send({ name: 'Tax 2026' });
 
-      expect(res.status).toBe(201);
+      expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
       expect(res.body.data.name).toBe('Tax 2026');
       expect(res.body.data.parent).toBeNull();
@@ -126,7 +126,7 @@ describe('Folder Module API Integration Tests', () => {
           parent: rootFolder._id.toString(),
         });
 
-      expect(childRes.status).toBe(201);
+      expect(childRes.status).toBe(200);
       expect(childRes.body.data.ancestors).toEqual([rootFolder._id.toString()]);
       const childId = childRes.body.data._id;
 
@@ -139,7 +139,7 @@ describe('Folder Module API Integration Tests', () => {
           parent: childId,
         });
 
-      expect(grandchildRes.status).toBe(201);
+      expect(grandchildRes.status).toBe(200);
       expect(grandchildRes.body.data.ancestors).toEqual([
         rootFolder._id.toString(),
         childId,

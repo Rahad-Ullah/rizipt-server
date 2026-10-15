@@ -5,6 +5,8 @@ import { User } from '../../src/app/modules/user/user.model';
 import { UserRole, UserStatus } from '../../src/app/modules/user/user.constant';
 import { createTestToken } from '../helpers/auth.helper';
 import { sendMailSpy } from '../mocks/nodemailer.mock';
+import { redisMock } from '../mocks/redis.mock';
+import { s3SendSpy } from '../mocks/s3.mock';
 
 describe('User Module API Integration Tests', () => {
   const sampleUser = {
@@ -153,6 +155,27 @@ describe('User Module API Integration Tests', () => {
       const updatedUser = await User.findById(created._id);
       expect(updatedUser?.firstName).toBe('Alicia');
       expect(updatedUser?.address).toBe('123 Music Ave');
+    });
+
+    it('should update profile image, mark media as used in Redis, and delete old S3 image', async () => {
+      const created = await User.create({
+        ...sampleUser,
+        image: 'https://media.example.com/old-avatar.jpg',
+      });
+      const token = createTestToken(UserRole.User, created._id.toString(), created.email);
+
+      const newImageUrl = 'https://media.example.com/new-avatar.jpg';
+      const res = await request(app)
+        .patch('/api/v1/users/profile')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ image: newImageUrl });
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.data.image).toBe(newImageUrl);
+
+      expect(redisMock.zrem).toHaveBeenCalled();
+      expect(s3SendSpy).toHaveBeenCalled();
     });
   });
 

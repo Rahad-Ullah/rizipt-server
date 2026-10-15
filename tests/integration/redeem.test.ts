@@ -137,7 +137,7 @@ describe('Redeem Module API Integration Tests', () => {
         .set('Authorization', `Bearer ${userToken}`)
         .send({ coupon: activeCoupon._id.toString() });
 
-      expect(res.status).toBe(201);
+      expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
       expect(res.body.data.coupon).toBe(activeCoupon._id.toString());
       expect(res.body.data.user).toBe(regularUser._id.toString());

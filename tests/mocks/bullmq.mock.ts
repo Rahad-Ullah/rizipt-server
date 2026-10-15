@@ -2,7 +2,8 @@ import { vi } from 'vitest';
 
 export const queueAddSpy = vi.fn().mockResolvedValue({ id: 'mock-job-id' });
 
-vi.mock('bullmq', () => ({
+export const bullmqMock = {
+  queueAddSpy,
   Queue: vi.fn().mockImplementation(function () {
     return {
       add: queueAddSpy,
@@ -21,4 +22,7 @@ vi.mock('bullmq', () => ({
       close: vi.fn().mockResolvedValue(undefined),
     };
   }),
-}));
+};
+
+vi.mock('bullmq', () => bullmqMock);
+

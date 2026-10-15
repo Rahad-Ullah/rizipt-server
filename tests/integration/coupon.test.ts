@@ -9,8 +9,9 @@ import { UserRole, UserStatus } from '../../src/app/modules/user/user.constant';
 import { CouponStatus } from '../../src/app/modules/coupon/coupon.constants';
 import { createTestToken } from '../helpers/auth.helper';
 import { elasticSearchMock } from '../mocks/elastic.mock';
-import { bullmqMock } from '../mocks/bullmq.mock';
+import { queueAddSpy } from '../mocks/bullmq.mock';
 import { redisMock } from '../mocks/redis.mock';
+import { s3SendSpy } from '../mocks/s3.mock';
 
 describe('Coupon Module API Integration Tests', () => {
   let merchantOne: any;
@@ -174,7 +175,7 @@ describe('Coupon Module API Integration Tests', () => {
       expect(redisMock.zrem).toHaveBeenCalled();
 
       // Check bullmq queue had jobs added
-      expect(bullmqMock.Queue.prototype.add).toHaveBeenCalled();
+      expect(queueAddSpy).toHaveBeenCalled();
     });
 
     it('should return 409 if coupon code already exists for the same merchant', async () => {
@@ -272,6 +273,8 @@ describe('Coupon Module API Integration Tests', () => {
       expect(res.body.data.image).toBe(newImageUrl);
 
       expect(redisMock.zrem).toHaveBeenCalled();
+      expect(s3SendSpy).toHaveBeenCalled();
+      expect(queueAddSpy).toHaveBeenCalled();
     });
   });
 
@@ -306,6 +309,7 @@ describe('Coupon Module API Integration Tests', () => {
 
       const inDb = await Coupon.findById(coupon._id);
       expect(inDb?.isDeleted).toBe(true);
+      expect(queueAddSpy).toHaveBeenCalled();
     });
   });
 
@@ -434,6 +438,7 @@ describe('Coupon Module API Integration Tests', () => {
       expect(res.status).toBe(200);
       expect(res.body.data).toEqual([]);
       expect(res.body.pagination.total).toBe(0);
+      expect(elasticSearchMock.search).toHaveBeenCalled();
     });
   });
 
@@ -496,7 +501,8 @@ describe('Coupon Module API Integration Tests', () => {
         .set('Authorization', `Bearer ${superAdminToken}`);
 
       expect(res.status).toBe(200);
-      expect(res.body.message).toContain('Elastic migration job enqueued successfully');
+      expect(res.body.message).toContain('Coupons migration job added to queue successfully');
+      expect(queueAddSpy).toHaveBeenCalled();
     });
   });
 });

@@ -189,6 +189,7 @@ describe('MediaUpload Module API Integration & Service Tests', () => {
       await MediaUploadServices.deleteJunkMediaFiles();
       expect(redisMock.zrem).toHaveBeenCalledWith('unlinked_media_uploads', expiredUrls[0]);
       expect(redisMock.zrem).toHaveBeenCalledWith('unlinked_media_uploads', expiredUrls[1]);
+      expect(s3SendSpy).toHaveBeenCalled();
     });
   });
 

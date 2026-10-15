@@ -8,6 +8,8 @@ import { KycStatus } from '../../src/app/modules/merchant/merchant.constants';
 import { UserRole, UserStatus } from '../../src/app/modules/user/user.constant';
 import { createTestToken } from '../helpers/auth.helper';
 import { MediaUploadServices } from '../../src/app/modules/mediaUpload/mediaUpload.service';
+import { redisMock } from '../mocks/redis.mock';
+import { s3SendSpy } from '../mocks/s3.mock';
 
 describe('Merchant Module API Integration Tests', () => {
   let merchantUser: any;
@@ -187,6 +189,8 @@ describe('Merchant Module API Integration Tests', () => {
       expect(res.status).toBe(200);
       expect(res.body.data.kycStatus).toBe(KycStatus.Pending);
       expect(markMediaSpy).toHaveBeenCalledWith('https://media.example.com/doc/new-license.pdf');
+      expect(redisMock.zrem).toHaveBeenCalled();
+      expect(s3SendSpy).toHaveBeenCalled();
     });
 
     it('should mark media as used when logo is updated', async () => {
@@ -201,6 +205,8 @@ describe('Merchant Module API Integration Tests', () => {
 
       expect(res.status).toBe(200);
       expect(markMediaSpy).toHaveBeenCalledWith('https://media.example.com/image/brand-new-logo.png');
+      expect(redisMock.zrem).toHaveBeenCalled();
+      expect(s3SendSpy).toHaveBeenCalled();
     });
   });
 

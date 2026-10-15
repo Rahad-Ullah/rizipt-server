@@ -13,7 +13,15 @@ export const redisMock = {
   }),
   quit: vi.fn().mockResolvedValue('OK'),
   disconnect: vi.fn().mockResolvedValue(undefined),
-  call: vi.fn().mockResolvedValue(1),
+  call: vi.fn().mockImplementation((command: string) => {
+    if (command === 'SCRIPT') {
+      return Promise.resolve('mock-script-sha');
+    }
+    if (command === 'EVALSHA' || command === 'EVAL') {
+      return Promise.resolve([1, 60000]);
+    }
+    return Promise.resolve(1);
+  }),
   on: vi.fn(),
 };
 

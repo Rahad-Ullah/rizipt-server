@@ -93,7 +93,7 @@ const getAllRedeems = async (query: Record<string, unknown>) => {
     filter.coupon = coupons.map(coupon => coupon._id);
   }
 
-  const redeemQuery = new QueryBuilder(Redeem.find(), query)
+  const redeemQuery = new QueryBuilder(Redeem.find(filter), query)
     .filter()
     .sort()
     .paginate()

@@ -12,6 +12,8 @@ import { ReceiptStatus } from '../../src/app/modules/receipt/receipt.constants';
 import { createTestToken } from '../helpers/auth.helper';
 import { geminiGenerateContentSpy } from '../mocks/gemini.mock';
 import { redisMock } from '../mocks/redis.mock';
+import { sendMailSpy } from '../mocks/nodemailer.mock';
+import { s3SendSpy } from '../mocks/s3.mock';
 
 describe('Receipt Module API Integration Tests', () => {
   let regularUser: any;
@@ -66,10 +68,9 @@ describe('Receipt Module API Integration Tests', () => {
     });
 
     customerDoc = await Customer.create({
-      createdBy: merchantUser._id,
+      merchant: merchantProfile._id,
       name: 'Alice Customer',
       email: 'alice.customer@example.com',
-      phone: '1234567890',
     });
 
     userToken = createTestToken(UserRole.User, regularUser._id.toString(), regularUser.email);
@@ -127,11 +128,13 @@ describe('Receipt Module API Integration Tests', () => {
       expect(res.body.data.merchant.businessName).toBe('Super Mart');
       expect(res.body.data.lineItems).toHaveLength(2);
       expect(res.body.data.total).toBe(7.7);
+      expect(geminiGenerateContentSpy).toHaveBeenCalled();
+      expect(redisMock.del).toHaveBeenCalled();
     });
 
     it('should return 409 if another OCR extraction with same text is already in progress', async () => {
       const rawText = 'Unique Receipt OCR Content 12345';
-      const spySet = vi.spyOn(redisMock, 'set').mockResolvedValueOnce(null as any);
+      redisMock.set.mockResolvedValueOnce(null as any);
 
       const res = await request(app)
         .post('/api/v1/receipts/ocr-ai-extraction')
@@ -140,7 +143,6 @@ describe('Receipt Module API Integration Tests', () => {
 
       expect(res.status).toBe(409);
       expect(res.body.message).toContain('Receipt is already being processed');
-      spySet.mockRestore();
     });
 
     it('should return 400 if AI returns empty or invalid response', async () => {
@@ -272,6 +274,7 @@ describe('Receipt Module API Integration Tests', () => {
       expect(res.body.data.merchant.businessName).toBe('Coffee & Books Cafe');
       expect(res.body.data.merchant.phone).toContain('5551234567');
       expect(res.body.data.status).toBe(ReceiptStatus.Sent);
+      expect(sendMailSpy).toHaveBeenCalled();
     });
   });
 
@@ -331,6 +334,7 @@ describe('Receipt Module API Integration Tests', () => {
       expect(res.body.data.image).toBe(newImageUrl);
 
       expect(redisMock.zrem).toHaveBeenCalled();
+      expect(s3SendSpy).toHaveBeenCalled();
     });
   });
 

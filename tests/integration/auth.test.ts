@@ -173,6 +173,18 @@ describe('Auth Module API Integration Tests', () => {
       expect(userInDb?.authentication?.expireAt).toBeDefined();
       expect(sendMailSpy).toHaveBeenCalled();
     });
+
+    it('should generate OTP via /generate-otp endpoint and send email', async () => {
+      await User.create(sampleUser);
+
+      const res = await request(app)
+        .post('/api/v1/auth/generate-otp')
+        .send({ email: sampleUser.email });
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(sendMailSpy).toHaveBeenCalled();
+    });
   });
 
   // ==========================================
