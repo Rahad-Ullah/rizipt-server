@@ -34,6 +34,7 @@ jobs:
       AWS_ACCESS_KEY_ID: test_aws_access_key
       AWS_SECRET_ACCESS_KEY: test_aws_secret_key
       S3_BUCKET_NAME: test_bucket
+      MEDIA_SERVER_URL: https://media.example.com
 
     steps:
       - name: Checkout Code

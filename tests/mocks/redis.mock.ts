@@ -13,6 +13,7 @@ export const redisMock = {
   }),
   quit: vi.fn().mockResolvedValue('OK'),
   disconnect: vi.fn().mockResolvedValue(undefined),
+  call: vi.fn().mockResolvedValue(1),
   on: vi.fn(),
 };
 

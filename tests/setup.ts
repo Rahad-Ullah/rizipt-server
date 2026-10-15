@@ -17,6 +17,7 @@ process.env.AWS_REGION = process.env.AWS_REGION || 'us-east-1';
 process.env.AWS_ACCESS_KEY_ID = process.env.AWS_ACCESS_KEY_ID || 'test_aws_access_key';
 process.env.AWS_SECRET_ACCESS_KEY = process.env.AWS_SECRET_ACCESS_KEY || 'test_aws_secret_key';
 process.env.S3_BUCKET_NAME = process.env.S3_BUCKET_NAME || 'test_bucket';
+process.env.MEDIA_SERVER_URL = process.env.MEDIA_SERVER_URL || 'https://media.example.com';
 
 // Global mocks
 import './mocks/bullmq.mock';
