@@ -6,6 +6,8 @@ package-lock.json
 
 # environment variables
 .env
+.env.*
+*.env
 
 # local files
 /winston
